@@ -1,0 +1,293 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user preferences and character customization profile.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display nickname shown on the island."
+        },
+        "shirtColor": {
+          "type": "string",
+          "description": "Hex color of the character shirt (#RRGGBB)."
+        },
+        "skinColor": {
+          "type": "string",
+          "description": "Hex color of the character skin (#RRGGBB)."
+        },
+        "hairColor": {
+          "type": "string",
+          "description": "Hex color of the character hair (#RRGGBB)."
+        },
+        "hatStyle": {
+          "type": "string",
+          "enum": ["none", "cap", "crown", "headphones"],
+          "description": "Selected voxel hat style."
+        },
+        "sfxEnabled": {
+          "type": "boolean",
+          "description": "Whether procedural block and UI sound effects are enabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "shirtColor",
+        "skinColor",
+        "hairColor",
+        "hatStyle",
+        "sfxEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IslandCreation": {
+      "title": "IslandCreation",
+      "description": "AI-sculpted animated 3D voxel creation placed on the shared island.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "creatorName": {
+          "type": "string",
+          "description": "Public builder nickname (no PII)."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Shared visibility marker for island queries."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short creation title."
+        },
+        "prompt": {
+          "type": "string",
+          "description": "User prompt that sculpted the creation."
+        },
+        "worldX": {
+          "type": "number",
+          "description": "World X placement coordinate on the island."
+        },
+        "worldZ": {
+          "type": "number",
+          "description": "World Z placement coordinate on the island."
+        },
+        "animStyle": {
+          "type": "string",
+          "enum": ["bob", "spin", "pulse", "sway", "none"],
+          "description": "Animation style applied to the creation."
+        },
+        "statusText": {
+          "type": "string",
+          "description": "Short status or live flavor caption shown on inspection."
+        },
+        "voxels": {
+          "type": "array",
+          "description": "Compact encoded voxels ('dx,dy,dz,#RRGGBB')."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "creatorName",
+        "visibility",
+        "title",
+        "prompt",
+        "worldX",
+        "worldZ",
+        "animStyle",
+        "statusText",
+        "voxels",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IslandBlock": {
+      "title": "IslandBlock",
+      "description": "Voxel block placed by a player in first-person Walk mode.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Shared visibility marker."
+        },
+        "bx": {
+          "type": "integer",
+          "description": "Integer grid X coordinate."
+        },
+        "by": {
+          "type": "integer",
+          "description": "Integer grid Y coordinate."
+        },
+        "bz": {
+          "type": "integer",
+          "description": "Integer grid Z coordinate."
+        },
+        "blockType": {
+          "type": "string",
+          "enum": [
+            "GRASS",
+            "DIRT",
+            "COBBLESTONE",
+            "OAK_PLANKS",
+            "OAK_LOG",
+            "BRICKS",
+            "GLASS",
+            "GOLD_BLOCK",
+            "GLOWSTONE"
+          ],
+          "description": "Hotbar voxel material identifier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "visibility",
+        "bx",
+        "by",
+        "bz",
+        "blockType",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IslandExplorer": {
+      "title": "IslandExplorer",
+      "description": "Live explorer avatar position and appearance on the shared island.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Explorer Firebase UID matching document ID."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Shared visibility marker."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Explorer nickname."
+        },
+        "posX": {
+          "type": "number",
+          "description": "Current world X position."
+        },
+        "posY": {
+          "type": "number",
+          "description": "Current world Y position."
+        },
+        "posZ": {
+          "type": "number",
+          "description": "Current world Z position."
+        },
+        "yaw": {
+          "type": "number",
+          "description": "Current horizontal facing yaw in degrees."
+        },
+        "shirtColor": {
+          "type": "string",
+          "description": "Hex color of shirt (#RRGGBB)."
+        },
+        "skinColor": {
+          "type": "string",
+          "description": "Hex color of skin (#RRGGBB)."
+        },
+        "hairColor": {
+          "type": "string",
+          "description": "Hex color of hair (#RRGGBB)."
+        },
+        "hatStyle": {
+          "type": "string",
+          "enum": ["none", "cap", "crown", "headphones"],
+          "description": "Selected hat style."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "visibility",
+        "displayName",
+        "posX",
+        "posY",
+        "posZ",
+        "yaw",
+        "shirtColor",
+        "skinColor",
+        "hairColor",
+        "hatStyle",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and avatar settings owned strictly by userId."
+    },
+    "/island_creations/{creationId}": {
+      "schema": { "$ref": "#/entities/IslandCreation" },
+      "description": "Shared AI-sculpted 3D voxel creations visible to all signed-in explorers."
+    },
+    "/island_blocks/{blockId}": {
+      "schema": { "$ref": "#/entities/IslandBlock" },
+      "description": "Shared player-placed voxel blocks visible to all signed-in explorers."
+    },
+    "/island_explorers/{explorerId}": {
+      "schema": { "$ref": "#/entities/IslandExplorer" },
+      "description": "Live explorer avatar presence documents visible to all signed-in explorers."
+    }
+  }
+}

@@ -1,0 +1,301 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isHexColor(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9A-Fa-f]{6}$');
+    }
+
+    function isValidHatStyle(val) {
+      return val is string && val.size() <= 16 && val in ['none', 'cap', 'crown', 'headphones'];
+    }
+
+    function isValidAnimStyle(val) {
+      return val is string && val.size() <= 16 && val in ['bob', 'spin', 'pulse', 'sway', 'none'];
+    }
+
+    function isValidBlockType(val) {
+      return val is string && val.size() <= 20 && val in [
+        'GRASS', 'DIRT', 'COBBLESTONE', 'OAK_PLANKS', 'OAK_LOG',
+        'BRICKS', 'GLASS', 'GOLD_BLOCK', 'GLOWSTONE'
+      ];
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 30 &&
+             isHexColor(data.shirtColor) &&
+             isHexColor(data.skinColor) &&
+             isHexColor(data.hairColor) &&
+             isValidHatStyle(data.hatStyle) &&
+             data.sfxEnabled is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidIslandCreation(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.creatorName is string &&
+             data.creatorName.size() >= 1 &&
+             data.creatorName.size() <= 30 &&
+             data.visibility is string &&
+             data.visibility == 'public' &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 60 &&
+             data.prompt is string &&
+             data.prompt.size() >= 1 &&
+             data.prompt.size() <= 480 &&
+             data.worldX is number &&
+             data.worldX >= -120 &&
+             data.worldX <= 120 &&
+             data.worldZ is number &&
+             data.worldZ >= -120 &&
+             data.worldZ <= 120 &&
+             isValidAnimStyle(data.animStyle) &&
+             data.statusText is string &&
+             data.statusText.size() <= 80 &&
+             data.voxels is list &&
+             data.voxels.size() >= 1 &&
+             data.voxels.size() <= 450 &&
+             data.voxels[0] is string &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidIslandBlock(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.visibility is string &&
+             data.visibility == 'public' &&
+             data.bx is int &&
+             data.bx >= -120 &&
+             data.bx <= 120 &&
+             data.by is int &&
+             data.by >= 0 &&
+             data.by <= 40 &&
+             data.bz is int &&
+             data.bz >= -120 &&
+             data.bz <= 120 &&
+             isValidBlockType(data.blockType) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidIslandExplorer(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.visibility is string &&
+             data.visibility == 'public' &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 30 &&
+             data.posX is number &&
+             data.posX >= -150 &&
+             data.posX <= 150 &&
+             data.posY is number &&
+             data.posY >= 0 &&
+             data.posY <= 50 &&
+             data.posZ is number &&
+             data.posZ >= -150 &&
+             data.posZ <= 150 &&
+             data.yaw is number &&
+             data.yaw >= -3600 &&
+             data.yaw <= 3600 &&
+             isHexColor(data.shirtColor) &&
+             isHexColor(data.skinColor) &&
+             isHexColor(data.hairColor) &&
+             isValidHatStyle(data.hatStyle) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get, list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'shirtColor', 'skinColor',
+                         'hairColor', 'hatStyle', 'sfxEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'shirtColor', 'skinColor',
+                         'hairColor', 'hatStyle', 'sfxEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       existing().userId == request.auth.uid &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'shirtColor', 'skinColor', 'hairColor',
+                         'hatStyle', 'sfxEnabled', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /island_creations/{creationId} {
+      allow get: if isSignedIn() &&
+                    isValidId(creationId) &&
+                    (existing().visibility == 'public' || existing().userId == request.auth.uid);
+
+      allow list: if isSignedIn() && existing().visibility == 'public';
+
+      allow create: if isSignedIn() &&
+                       isValidId(creationId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'creatorName', 'visibility', 'title', 'prompt',
+                         'worldX', 'worldZ', 'animStyle', 'statusText', 'voxels',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'creatorName', 'visibility', 'title', 'prompt',
+                         'worldX', 'worldZ', 'animStyle', 'statusText', 'voxels',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidIslandCreation(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(creationId) &&
+                       existing().userId == request.auth.uid &&
+                       incoming().userId == existing().userId &&
+                       incoming().visibility == existing().visibility &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidIslandCreation(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'creatorName', 'title', 'prompt', 'worldX', 'worldZ',
+                         'animStyle', 'statusText', 'voxels', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() &&
+                       isValidId(creationId) &&
+                       existing().userId == request.auth.uid;
+    }
+
+    match /island_blocks/{blockId} {
+      allow get: if isSignedIn() &&
+                    isValidId(blockId) &&
+                    (existing().visibility == 'public' || existing().userId == request.auth.uid);
+
+      allow list: if isSignedIn() && existing().visibility == 'public';
+
+      allow create: if isSignedIn() &&
+                       isValidId(blockId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'visibility', 'bx', 'by', 'bz',
+                         'blockType', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'visibility', 'bx', 'by', 'bz',
+                         'blockType', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidIslandBlock(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(blockId) &&
+                       existing().userId == request.auth.uid &&
+                       incoming().userId == existing().userId &&
+                       incoming().visibility == existing().visibility &&
+                       incoming().bx == existing().bx &&
+                       incoming().by == existing().by &&
+                       incoming().bz == existing().bz &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidIslandBlock(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'blockType', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() &&
+                       isValidId(blockId) &&
+                       existing().userId == request.auth.uid;
+    }
+
+    match /island_explorers/{explorerId} {
+      allow get: if isSignedIn() &&
+                    isValidId(explorerId) &&
+                    (existing().visibility == 'public' || existing().userId == request.auth.uid);
+
+      allow list: if isSignedIn() && existing().visibility == 'public';
+
+      allow create: if isSignedIn() &&
+                       isValidId(explorerId) &&
+                       request.auth.uid == explorerId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'visibility', 'displayName', 'posX', 'posY', 'posZ',
+                         'yaw', 'shirtColor', 'skinColor', 'hairColor', 'hatStyle',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'visibility', 'displayName', 'posX', 'posY', 'posZ',
+                         'yaw', 'shirtColor', 'skinColor', 'hairColor', 'hatStyle',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidIslandExplorer(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(explorerId) &&
+                       request.auth.uid == explorerId &&
+                       existing().userId == request.auth.uid &&
+                       incoming().userId == existing().userId &&
+                       incoming().visibility == existing().visibility &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidIslandExplorer(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'posX', 'posY', 'posZ', 'yaw',
+                         'shirtColor', 'skinColor', 'hairColor', 'hatStyle', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() &&
+                       isValidId(explorerId) &&
+                       request.auth.uid == explorerId &&
+                       existing().userId == request.auth.uid;
+    }
+  }
+}

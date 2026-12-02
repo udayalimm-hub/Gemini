@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">GeminIsland</string>
+    <string name="tagline">Shared sunlit 3D voxel island</string>
+    <string name="sign_in_headline">Step onto the island</string>
+    <string name="sign_in_subtitle">Sculpt animated 3D voxel creations with Gemini, place blocks, and explore live together.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="cam_pan">Pan</string>
+    <string name="cam_orbit">Orbit</string>
+    <string name="cam_walk">Walk</string>
+    <string name="cam_recentre">Recentre</string>
+    <string name="cam_character">Avatar</string>
+    <string name="add_creation">+ Add</string>
+    <string name="pick_spot_hint">Tap the island where to add</string>
+    <string name="move_spot">Move spot</string>
+    <string name="photo_label">Photo</string>
+    <string name="prompt_placeholder">Describe what to add…</string>
+    <string name="build_action">Build</string>
+    <string name="building_title">Sculpting voxels…</string>
+    <string name="building_sub">Being built with Gemini</string>
+    <string name="ready_goto">Ready · Go to creation</string>
+    <string name="locate_yours">Locate yours</string>
+    <string name="place_block">Place</string>
+    <string name="break_block">Break</string>
+    <string name="sfx_on">SFX On</string>
+    <string name="sfx_off">SFX Off</string>
+    <string name="exit_walk">Exit Walk</string>
+    <string name="character_title">Customize Explorer</string>
+    <string name="nickname_label">Explorer Name</string>
+    <string name="save_character">Save Avatar</string>
+    <string name="sign_out">Sign Out</string>
+</resources>

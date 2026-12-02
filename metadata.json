@@ -1,0 +1,6 @@
+{
+  "name": "GeminIsland",
+  "description": "Shared sunlit 3D voxel island where anyone can sculpt animated creations and explore live together.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
